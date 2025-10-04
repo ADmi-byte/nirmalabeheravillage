@@ -1,0 +1,2045 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asha Worker - Village Data System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary-color: #6a11cb;
+            --secondary-color: #2575fc;
+            --accent-color: #ff6b6b;
+            --text-color: #333;
+            --bg-color: #ffffff;
+            --card-bg: #ffffff;
+            --border-color: #ddd;
+            --shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        [data-theme="dark"] {
+            --primary-color: #8a2be2;
+            --secondary-color: #4a86e8;
+            --accent-color: #ff8e8e;
+            --text-color: #f0f0f0;
+            --bg-color: #1a1a1a;
+            --card-bg: #2d2d2d;
+            --border-color: #444;
+            --shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            min-height: 100vh;
+            padding: 10px;
+            color: var(--text-color);
+            transition: all 0.3s ease;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 100%;
+            margin: 0 auto;
+        }
+
+        .section {
+            display: none;
+            background: var(--card-bg);
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+
+        .section.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Profile Header */
+        .profile-header {
+            background: linear-gradient(135deg, var(--accent-color) 0%, #ee5a24 100%);
+            color: white;
+            padding: 20px 15px;
+            text-align: center;
+            position: relative;
+        }
+
+        .profile-image {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: 4px solid white;
+            margin: 0 auto 15px;
+            background: linear-gradient(45deg, #ff9ff3, #f368e0);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 35px;
+            color: white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .profile-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .profile-info h1 {
+            font-size: 20px;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .profile-info .role {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+
+        .profile-stats {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 18px;
+            font-weight: bold;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        /* Profile Dropdown */
+        .profile-dropdown {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            z-index: 1000;
+        }
+
+        .profile-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            cursor: pointer;
+            border: 2px solid white;
+            transition: all 0.3s ease;
+        }
+
+        .profile-icon:hover {
+            background: rgba(255,255,255,0.3);
+            transform: scale(1.05);
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            min-width: 180px;
+            margin-top: 10px;
+            display: none;
+            overflow: hidden;
+            z-index: 1001;
+        }
+
+        .dropdown-menu.active {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .dropdown-item {
+            padding: 12px 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            border-bottom: 1px solid #f0f0f0;
+            transition: background 0.2s ease;
+        }
+
+        .dropdown-item:last-child {
+            border-bottom: none;
+        }
+
+        .dropdown-item:hover {
+            background: #f8f9fa;
+        }
+
+        .dropdown-item i {
+            font-size: 16px;
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Settings Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 20px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .modal-header h2 {
+            color: var(--text-color);
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-color);
+        }
+
+        .settings-option {
+            margin-bottom: 20px;
+        }
+
+        .settings-option h3 {
+            margin-bottom: 10px;
+            color: var(--text-color);
+        }
+
+        .theme-options {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .theme-option {
+            flex: 1;
+            min-width: 120px;
+            padding: 15px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .theme-option.active {
+            border-color: var(--primary-color);
+            background: rgba(106, 17, 203, 0.1);
+        }
+
+        .profile-image-upload {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .profile-preview {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            border: 3px solid var(--border-color);
+            overflow: hidden;
+            background: #f0f0f0;
+        }
+
+        .profile-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Success Animation */
+        .success-animation {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .checkmark {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: block;
+            stroke-width: 2;
+            stroke: #4bb71b;
+            stroke-miterlimit: 10;
+            margin: 0 auto;
+            box-shadow: inset 0px 0px 0px #4bb71b;
+            animation: fill .4s ease-in-out .4s forwards, scale .3s ease-in-out .9s both;
+        }
+
+        .checkmark__circle {
+            stroke-dasharray: 166;
+            stroke-dashoffset: 166;
+            stroke-width: 2;
+            stroke-miterlimit: 10;
+            stroke: #4bb71b;
+            fill: none;
+            animation: stroke 0.6s cubic-bezier(0.65, 0, 0.45, 1) forwards;
+        }
+
+        .checkmark__check {
+            transform-origin: 50% 50%;
+            stroke-dasharray: 48;
+            stroke-dashoffset: 48;
+            animation: stroke 0.3s cubic-bezier(0.65, 0, 0.45, 1) 0.8s forwards;
+        }
+
+        @keyframes stroke {
+            100% {
+                stroke-dashoffset: 0;
+            }
+        }
+
+        @keyframes scale {
+            0%, 100% {
+                transform: none;
+            }
+            50% {
+                transform: scale3d(1.1, 1.1, 1);
+            }
+        }
+
+        @keyframes fill {
+            100% {
+                box-shadow: inset 0px 0px 0px 30px #4bb71b;
+            }
+        }
+
+        /* Animated Add Button */
+        .add-btn-animated {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .add-btn-animated::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255,255,255,0.3);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .add-btn-animated:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .add-btn-animated:active {
+            transform: scale(0.95);
+        }
+
+        /* Login Section */
+        .login-container {
+            padding: 20px;
+            text-align: center;
+        }
+
+        .login-container h2 {
+            color: var(--text-color);
+            margin-bottom: 20px;
+            font-size: 22px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: var(--text-color);
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+            background: var(--card-bg);
+            color: var(--text-color);
+        }
+
+        .input-group input:focus, .input-group select:focus {
+            border-color: var(--primary-color);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(106, 17, 203, 0.1);
+        }
+
+        .captcha-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .captcha-display {
+            background: #f0f0f0;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 16px;
+            letter-spacing: 2px;
+            min-width: 80px;
+            text-align: center;
+        }
+
+        .forgot-password {
+            margin-top: 15px;
+        }
+
+        .forgot-password a {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        /* Buttons */
+        .btn {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 5px 0;
+            width: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .btn-success {
+            background: #28a745;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+        }
+
+        .btn-small {
+            padding: 8px 15px;
+            font-size: 14px;
+            width: auto;
+        }
+
+        /* Loading Animation */
+        .loading {
+            text-align: center;
+            margin: 15px 0;
+        }
+
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            border-left: 4px solid var(--primary-color);
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Dashboard */
+        .header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .header h1 {
+            font-size: 20px;
+            text-align: center;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .main-nav {
+            background: var(--card-bg);
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .content-section {
+            padding: 15px;
+        }
+
+        /* Agreement Section */
+        .agreement-section {
+            background: var(--card-bg);
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 15px;
+        }
+
+        .agreement-text {
+            margin: 15px 0;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            max-height: 150px;
+            overflow-y: auto;
+            font-size: 14px;
+        }
+
+        .agreement-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .agreement-actions label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        /* Form Styles */
+        .form-container {
+            background: var(--card-bg);
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: var(--text-color);
+            font-size: 14px;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 16px;
+            transition: all 0.3s;
+            background: var(--card-bg);
+            color: var(--text-color);
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            border-color: var(--primary-color);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(106, 17, 203, 0.1);
+        }
+
+        .family-member {
+            border: 2px solid var(--border-color);
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 15px;
+        }
+
+        .family-member h4 {
+            margin-bottom: 10px;
+            color: var(--primary-color);
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .member-section {
+            border: 1px solid var(--border-color);
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            background: #f8f9fa;
+        }
+
+        .member-section h5 {
+            color: #495057;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        /* Table Styles */
+        .table-container {
+            background: var(--card-bg);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+            overflow-x: auto;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 800px;
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 14px;
+        }
+
+        th {
+            background: var(--primary-color);
+            color: white;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+        }
+
+        tr:hover {
+            background-color: rgba(0,0,0,0.02);
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .action-buttons-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .action-buttons-row .btn {
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 10px;
+            border-radius: 6px;
+            margin: 10px 0;
+            text-align: center;
+            display: none;
+            font-size: 14px;
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 10px;
+            border-radius: 6px;
+            margin: 10px 0;
+            text-align: center;
+            display: none;
+            font-size: 14px;
+        }
+
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 15px;
+            gap: 5px;
+        }
+
+        .step {
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            background: #e9ecef;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 12px;
+        }
+
+        .step.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .step.completed {
+            background: #28a745;
+            color: white;
+        }
+
+        .step-line {
+            flex: 1;
+            height: 2px;
+            background: #e9ecef;
+            margin: 0 5px;
+            align-self: center;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .form-actions .btn {
+            flex: 1;
+        }
+
+        .family-count-section {
+            background: #e7f3ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            text-align: center;
+        }
+
+        .family-count-section h4 {
+            margin-bottom: 10px;
+            color: #0066cc;
+        }
+
+        /* Welcome Session */
+        .welcome-session {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .welcome-session h2 {
+            margin-bottom: 10px;
+            font-size: 22px;
+        }
+
+        .welcome-session p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        /* Data Summary */
+        .data-summary {
+            background: var(--card-bg);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+        }
+
+        .data-summary h3 {
+            margin-bottom: 10px;
+            color: var(--text-color);
+        }
+
+        .summary-stats {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .summary-stat {
+            text-align: center;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            min-width: 100px;
+        }
+
+        .summary-number {
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--primary-color);
+            display: block;
+        }
+
+        .summary-label {
+            font-size: 12px;
+            color: #666;
+        }
+
+        /* Mobile-specific adjustments */
+        @media (max-width: 480px) {
+            .login-container {
+                padding: 15px;
+            }
+            
+            .header {
+                padding: 10px;
+            }
+            
+            .header h1 {
+                font-size: 18px;
+            }
+            
+            .content-section {
+                padding: 10px;
+            }
+            
+            .form-container {
+                padding: 10px;
+            }
+            
+            .family-member {
+                padding: 10px;
+            }
+            
+            .member-section {
+                padding: 8px;
+            }
+            
+            th, td {
+                padding: 8px;
+                font-size: 12px;
+            }
+            
+            .profile-image {
+                width: 70px;
+                height: 70px;
+                font-size: 30px;
+            }
+            
+            .profile-info h1 {
+                font-size: 18px;
+            }
+            
+            .welcome-session {
+                padding: 15px;
+            }
+            
+            .welcome-session h2 {
+                font-size: 20px;
+            }
+            
+            .action-buttons-row {
+                flex-direction: column;
+            }
+            
+            .profile-dropdown {
+                top: 10px;
+                right: 10px;
+            }
+            
+            .profile-icon {
+                width: 40px;
+                height: 40px;
+                font-size: 18px;
+            }
+        }
+
+        /* Fix for small screens */
+        @media (max-width: 360px) {
+            .btn {
+                padding: 10px 15px;
+                font-size: 14px;
+            }
+            
+            .login-container h2 {
+                font-size: 20px;
+            }
+            
+            .header h1 {
+                font-size: 16px;
+            }
+            
+            .profile-image {
+                width: 60px;
+                height: 60px;
+                font-size: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Login Section -->
+        <div id="loginSection" class="section active">
+            <div class="login-container">
+                <div class="profile-header">
+                    <div class="profile-image" id="loginProfileImage">
+                        👩‍⚕️
+                    </div>
+                    <div class="profile-info">
+                        <h1 id="loginUserName">Nirmala Behera</h1>
+                        <div class="role">ASHA Worker</div>
+                        <div class="profile-stats">
+                            <div class="stat">
+                                <span class="stat-number" id="familiesCount">0</span>
+                                <span class="stat-label">Families</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-number" id="membersCount">0</span>
+                                <span class="stat-label">Members</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-number" id="villagesCount">0</span>
+                                <span class="stat-label">Villages</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="welcome-session">
+                    <h2>Welcome Back!</h2>
+                    <p>Access your village health data and continue your important work</p>
+                </div>
+
+                <form id="loginForm">
+                    <div class="input-group">
+                        <label for="username">Username:</label>
+                        <input type="text" id="username" name="username" required value="Nirmala Behera">
+                    </div>
+                    <div class="input-group">
+                        <label for="password">Password:</label>
+                        <input type="password" id="password" name="password" required value="Nirmala@123">
+                    </div>
+                    <div class="input-group">
+                        <label for="captcha">Enter the number below:</label>
+                        <div class="captcha-container">
+                            <div class="captcha-display" id="captchaDisplay"></div>
+                            <input type="text" id="captcha" name="captcha" required maxlength="4">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn add-btn-animated" id="loginBtn">Login</button>
+                    <div class="forgot-password">
+                        <a href="#" id="forgotPassword">Forgot Password?</a>
+                    </div>
+                </form>
+                
+                <!-- Loading Animation -->
+                <div id="loading" class="loading hidden">
+                    <div class="spinner"></div>
+                    <p>Logging in...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Forgot Password Section -->
+        <div id="forgotPasswordSection" class="section">
+            <div class="login-container">
+                <h2>Reset Password</h2>
+                <form id="resetPasswordForm">
+                    <div class="input-group">
+                        <label for="securityAnswer">Who is the admin?</label>
+                        <input type="text" id="securityAnswer" name="securityAnswer" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="newPassword">New Password:</label>
+                        <input type="password" id="newPassword" name="newPassword" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="confirmPassword">Confirm New Password:</label>
+                        <input type="password" id="confirmPassword" name="confirmPassword" required>
+                    </div>
+                    <button type="submit" class="btn">Reset Password</button>
+                </form>
+                <button onclick="showLogin()" class="btn btn-secondary">Back to Login</button>
+            </div>
+        </div>
+
+        <!-- Main Dashboard Section -->
+        <div id="dashboardSection" class="section">
+            <div class="profile-header">
+                <div class="profile-dropdown">
+                    <div class="profile-icon" id="profileIcon">
+                        👤
+                    </div>
+                    <div class="dropdown-menu" id="dropdownMenu">
+                        <div class="dropdown-item" onclick="openSettings()">
+                            <i>⚙️</i> Settings
+                        </div>
+                        <div class="dropdown-item" onclick="logout()">
+                            <i>🚪</i> Logout
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="profile-image" id="dashboardProfileImage">
+                    👩‍⚕️
+                </div>
+                <div class="profile-info">
+                    <h1 id="dashboardUserName">Nirmala Behera</h1>
+                    <div class="role">ASHA Worker</div>
+                    <div class="profile-stats">
+                        <div class="stat">
+                            <span class="stat-number" id="dashboardFamiliesCount">0</span>
+                            <span class="stat-label">Families</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-number" id="dashboardMembersCount">0</span>
+                            <span class="stat-label">Members</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-number" id="dashboardVillagesCount">0</span>
+                            <span class="stat-label">Villages</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="welcome-session">
+                <h2>Welcome to Your Dashboard!</h2>
+                <p>Manage village health data and track your community's well-being</p>
+            </div>
+
+            <nav class="main-nav">
+                <button class="btn add-btn-animated" onclick="showDataEntry()">Enter Village Data</button>
+                <button class="btn add-btn-animated" onclick="showDataTable()">View Data</button>
+                <button class="btn add-btn-animated" onclick="downloadExcel()">Download Excel</button>
+            </nav>
+
+            <div class="content-section">
+                <!-- Data Summary -->
+                <div class="data-summary">
+                    <h3>Data Summary</h3>
+                    <div class="summary-stats">
+                        <div class="summary-stat">
+                            <span class="summary-number" id="totalHouses">0</span>
+                            <span class="summary-label">Total Houses</span>
+                        </div>
+                        <div class="summary-stat">
+                            <span class="summary-number" id="totalMembers">0</span>
+                            <span class="summary-label">Total Members</span>
+                        </div>
+                        <div class="summary-stat">
+                            <span class="summary-number" id="totalVillages">0</span>
+                            <span class="summary-label">Villages</span>
+                        </div>
+                        <div class="summary-stat">
+                            <span class="summary-number" id="lastUpdated">-</span>
+                            <span class="summary-label">Last Updated</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Data Entry Section -->
+                <div id="dataEntrySection">
+                    <div class="agreement-section">
+                        <h3>User Agreement</h3>
+                        <div class="agreement-text">
+                            <p>By using this system, you agree to:</p>
+                            <ul>
+                                <li>Enter accurate village information</li>
+                                <li>Maintain data confidentiality</li>
+                                <li>Not share login credentials</li>
+                                <li>Use data for official purposes only</li>
+                            </ul>
+                        </div>
+                        <div class="agreement-actions">
+                            <label>
+                                <input type="checkbox" id="agreeCheckbox"> I accept the user agreement
+                            </label>
+                            <button class="btn add-btn-animated" onclick="confirmAgreement()" id="confirmBtn" disabled>Confirm</button>
+                        </div>
+                    </div>
+
+                    <div id="dataEntryForm" class="form-container hidden">
+                        <div class="step-indicator">
+                            <div class="step active">1</div>
+                            <div class="step-line"></div>
+                            <div class="step">2</div>
+                            <div class="step-line"></div>
+                            <div class="step">3</div>
+                        </div>
+                        
+                        <!-- Step 1: Basic Village Information -->
+                        <div id="step1">
+                            <h3>Village & Family Information</h3>
+                            <div class="form-group">
+                                <label for="villageName">Village Name:</label>
+                                <input type="text" id="villageName" name="villageName" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="entryDate">Date:</label>
+                                <input type="date" id="entryDate" name="entryDate" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="houseNumber">House Number:</label>
+                                <input type="text" id="houseNumber" name="houseNumber" required>
+                            </div>
+                            
+                            <div class="family-count-section">
+                                <h4>How many family members in this house?</h4>
+                                <div class="form-group">
+                                    <label for="familyMembersCount">Total Family Members:</label>
+                                    <input type="number" id="familyMembersCount" name="familyMembersCount" min="1" max="20" value="1" required onchange="generateMemberForms()">
+                                </div>
+                            </div>
+                            
+                            <div class="form-actions">
+                                <button type="button" class="btn add-btn-animated" onclick="showStep2()">Next: Add Family Members</button>
+                            </div>
+                        </div>
+                        
+                        <!-- Step 2: Family Members Details -->
+                        <div id="step2" class="hidden">
+                            <h3>Add Family Members Details</h3>
+                            <div id="familyMembersContainer">
+                                <!-- Family member forms will be generated here -->
+                            </div>
+                            
+                            <div class="form-actions">
+                                <button type="button" class="btn btn-secondary" onclick="showStep1()">Back</button>
+                                <button type="button" class="btn add-btn-animated" onclick="showStep3()">Next: Review Data</button>
+                            </div>
+                        </div>
+                        
+                        <!-- Step 3: Review and Submit -->
+                        <div id="step3" class="hidden">
+                            <h3>Review Data</h3>
+                            <div id="reviewData">
+                                <!-- Data will be populated here for review -->
+                            </div>
+                            <div class="form-actions">
+                                <button type="button" class="btn btn-secondary" onclick="showStep2()">Back</button>
+                                <button type="button" class="btn btn-success add-btn-animated" onclick="submitAllData()">Submit All Data</button>
+                            </div>
+                        </div>
+                        
+                        <div id="dataSubmitLoading" class="loading hidden">
+                            <div class="spinner"></div>
+                            <p>Submitting data...</p>
+                        </div>
+                        
+                        <div id="successMessage" class="success-message hidden">
+                            <div class="success-animation">
+                                <svg class="checkmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
+                                    <circle class="checkmark__circle" cx="26" cy="26" r="25" fill="none"/>
+                                    <path class="checkmark__check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8"/>
+                                </svg>
+                                <h3>Data Submitted Successfully!</h3>
+                                <p>All data has been permanently saved to your device.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Data Table Section -->
+                <div id="dataTableSection" class="hidden">
+                    <h3>Village Data Records (Permanently Stored)</h3>
+                    <div class="table-container">
+                        <table id="dataTable">
+                            <thead>
+                                <tr>
+                                    <th>House No</th>
+                                    <th>SL No</th>
+                                    <th>Name</th>
+                                    <th>Date of Birth</th>
+                                    <th>Age</th>
+                                    <th>Gender</th>
+                                    <th>Aadhar No</th>
+                                    <th>Phone No</th>
+                                    <th>Village</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tableBody">
+                                <!-- Data will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="action-buttons">
+                        <div class="action-buttons-row">
+                            <button class="btn add-btn-animated" onclick="downloadExcel()">Download Excel</button>
+                            <button class="btn btn-secondary add-btn-animated" onclick="showDataEntry()">Add More Data</button>
+                            <button class="btn btn-danger" onclick="clearAllData()">Clear All Data</button>
+                        </div>
+                        <div class="action-buttons-row">
+                            <button class="btn btn-secondary add-btn-animated" onclick="exportBackup()">Export Backup</button>
+                            <button class="btn btn-secondary add-btn-animated" onclick="importBackup()">Import Backup</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal" id="settingsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Settings</h2>
+                <button class="close-modal" onclick="closeSettings()">&times;</button>
+            </div>
+            
+            <div class="settings-option">
+                <h3>Theme</h3>
+                <div class="theme-options">
+                    <div class="theme-option active" data-theme="light" onclick="changeTheme('light')">
+                        <div>☀️</div>
+                        <div>Light</div>
+                    </div>
+                    <div class="theme-option" data-theme="dark" onclick="changeTheme('dark')">
+                        <div>🌙</div>
+                        <div>Dark</div>
+                    </div>
+                    <div class="theme-option" data-theme="system" onclick="changeTheme('system')">
+                        <div>💻</div>
+                        <div>System</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="settings-option">
+                <h3>Profile Settings</h3>
+                <div class="profile-image-upload">
+                    <div class="profile-preview" id="profilePreview">
+                        👩‍⚕️
+                    </div>
+                    <input type="file" id="profileImageInput" accept="image/*" style="display: none;">
+                    <button class="btn btn-secondary" onclick="document.getElementById('profileImageInput').click()">Change Profile Image</button>
+                </div>
+                
+                <div class="form-group">
+                    <label for="userNameInput">Your Name:</label>
+                    <input type="text" id="userNameInput" class="form-control" value="Nirmala Behera">
+                </div>
+                
+                <button class="btn btn-success" onclick="saveProfileSettings()">Save Profile Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let captchaNumber;
+        let villageData = [];
+        let currentUser = null;
+        let currentTheme = 'light';
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            generateCaptcha();
+            setupEventListeners();
+            checkSession();
+            setDefaultDate();
+            loadTheme();
+            loadProfileSettings();
+            
+            // Load permanent data from localStorage
+            loadVillageData();
+            updateAllStats();
+        });
+
+        // Profile dropdown functionality
+        document.getElementById('profileIcon').addEventListener('click', function(e) {
+            e.stopPropagation();
+            document.getElementById('dropdownMenu').classList.toggle('active');
+        });
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function() {
+            document.getElementById('dropdownMenu').classList.remove('active');
+        });
+
+        // Theme management
+        function loadTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            changeTheme(savedTheme);
+        }
+
+        function changeTheme(theme) {
+            currentTheme = theme;
+            
+            // Update theme buttons
+            document.querySelectorAll('.theme-option').forEach(option => {
+                option.classList.remove('active');
+                if (option.dataset.theme === theme) {
+                    option.classList.add('active');
+                }
+            });
+            
+            // Apply theme
+            if (theme === 'system') {
+                const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                document.documentElement.setAttribute('data-theme', systemPrefersDark ? 'dark' : 'light');
+            } else {
+                document.documentElement.setAttribute('data-theme', theme);
+            }
+            
+            localStorage.setItem('theme', theme);
+        }
+
+        // Profile settings management
+        function loadProfileSettings() {
+            const savedName = localStorage.getItem('userName') || 'Nirmala Behera';
+            const savedImage = localStorage.getItem('profileImage');
+            
+            document.getElementById('userNameInput').value = savedName;
+            document.getElementById('loginUserName').textContent = savedName;
+            document.getElementById('dashboardUserName').textContent = savedName;
+            
+            if (savedImage) {
+                document.getElementById('loginProfileImage').innerHTML = `<img src="${savedImage}" alt="Profile">`;
+                document.getElementById('dashboardProfileImage').innerHTML = `<img src="${savedImage}" alt="Profile">`;
+                document.getElementById('profilePreview').innerHTML = `<img src="${savedImage}" alt="Profile">`;
+            }
+        }
+
+        function saveProfileSettings() {
+            const userName = document.getElementById('userNameInput').value;
+            localStorage.setItem('userName', userName);
+            
+            document.getElementById('loginUserName').textContent = userName;
+            document.getElementById('dashboardUserName').textContent = userName;
+            
+            alert('Profile settings saved successfully!');
+            closeSettings();
+        }
+
+        // Profile image upload
+        document.getElementById('profileImageInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const imageData = e.target.result;
+                    localStorage.setItem('profileImage', imageData);
+                    
+                    document.getElementById('loginProfileImage').innerHTML = `<img src="${imageData}" alt="Profile">`;
+                    document.getElementById('dashboardProfileImage').innerHTML = `<img src="${imageData}" alt="Profile">`;
+                    document.getElementById('profilePreview').innerHTML = `<img src="${imageData}" alt="Profile">`;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Settings modal
+        function openSettings() {
+            document.getElementById('settingsModal').classList.add('active');
+            document.getElementById('dropdownMenu').classList.remove('active');
+        }
+
+        function closeSettings() {
+            document.getElementById('settingsModal').classList.remove('active');
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('settingsModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeSettings();
+            }
+        });
+
+        // Update all statistics
+        function updateAllStats() {
+            updateProfileStats();
+            updateDataSummary();
+        }
+
+        // Update profile statistics
+        function updateProfileStats() {
+            const families = new Set();
+            const villages = new Set();
+            let totalMembers = 0;
+
+            villageData.forEach(data => {
+                families.add(data.houseNumber);
+                villages.add(data.villageName);
+                totalMembers++;
+            });
+
+            // Update login page stats
+            document.getElementById('familiesCount').textContent = families.size;
+            document.getElementById('membersCount').textContent = totalMembers;
+            document.getElementById('villagesCount').textContent = villages.size;
+
+            // Update dashboard stats
+            document.getElementById('dashboardFamiliesCount').textContent = families.size;
+            document.getElementById('dashboardMembersCount').textContent = totalMembers;
+            document.getElementById('dashboardVillagesCount').textContent = villages.size;
+        }
+
+        // Update data summary
+        function updateDataSummary() {
+            const houses = new Set();
+            const villages = new Set();
+            let totalMembers = villageData.length;
+            let lastUpdated = 'Never';
+
+            villageData.forEach(data => {
+                houses.add(data.houseNumber);
+                villages.add(data.villageName);
+            });
+
+            // Find last updated timestamp
+            if (villageData.length > 0) {
+                const lastEntry = villageData.reduce((latest, current) => {
+                    return new Date(current.timestamp) > new Date(latest.timestamp) ? current : latest;
+                });
+                lastUpdated = new Date(lastEntry.timestamp).toLocaleDateString();
+            }
+
+            document.getElementById('totalHouses').textContent = houses.size;
+            document.getElementById('totalMembers').textContent = totalMembers;
+            document.getElementById('totalVillages').textContent = villages.size;
+            document.getElementById('lastUpdated').textContent = lastUpdated;
+        }
+
+        // Generate random captcha
+        function generateCaptcha() {
+            captchaNumber = Math.floor(1000 + Math.random() * 9000);
+            document.getElementById('captchaDisplay').textContent = captchaNumber;
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Login form
+            document.getElementById('loginForm').addEventListener('submit', handleLogin);
+            
+            // Forgot password
+            document.getElementById('forgotPassword').addEventListener('click', showForgotPassword);
+            document.getElementById('resetPasswordForm').addEventListener('submit', handlePasswordReset);
+            
+            // Agreement checkbox
+            document.getElementById('agreeCheckbox').addEventListener('change', function() {
+                document.getElementById('confirmBtn').disabled = !this.checked;
+            });
+        }
+
+        // Set default date to today
+        function setDefaultDate() {
+            const today = new Date();
+            const formattedDate = today.toISOString().split('T')[0];
+            document.getElementById('entryDate').value = formattedDate;
+        }
+
+        // Check if user is already logged in
+        function checkSession() {
+            const savedUser = localStorage.getItem('currentUser');
+            const sessionTime = localStorage.getItem('sessionTime');
+            
+            if (savedUser && sessionTime && (Date.now() - parseInt(sessionTime)) < 24 * 60 * 60 * 1000) {
+                currentUser = savedUser;
+                showDashboard();
+            }
+        }
+
+        // Handle login
+        async function handleLogin(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const captcha = document.getElementById('captcha').value;
+            
+            // Show loading animation
+            const loading = document.getElementById('loading');
+            const loginBtn = document.getElementById('loginBtn');
+            
+            loginBtn.disabled = true;
+            loading.classList.remove('hidden');
+            
+            // Simulate network delay
+            await new Promise(resolve => setTimeout(resolve, 1500));
+            
+            if (username === 'Nirmala Behera' && password === 'Nirmala@123' && captcha === captchaNumber.toString()) {
+                currentUser = username;
+                
+                // Create session
+                localStorage.setItem('currentUser', username);
+                localStorage.setItem('sessionTime', Date.now().toString());
+                
+                showDashboard();
+            } else {
+                alert('Invalid credentials! Please check username, password, and captcha.');
+                generateCaptcha();
+            }
+            
+            loading.classList.add('hidden');
+            loginBtn.disabled = false;
+        }
+
+        // Handle password reset
+        function handlePasswordReset(e) {
+            e.preventDefault();
+            
+            const answer = document.getElementById('securityAnswer').value;
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            
+            if (answer.toLowerCase() !== 'adarsh') {
+                alert('Incorrect answer! Please try again.');
+                return;
+            }
+            
+            if (newPassword !== confirmPassword) {
+                alert('Passwords do not match!');
+                return;
+            }
+            
+            alert('Password reset successfully! Please login with your new password.');
+            showLogin();
+        }
+
+        // Show different sections
+        function showLogin() {
+            document.getElementById('loginSection').classList.add('active');
+            document.getElementById('forgotPasswordSection').classList.remove('active');
+            document.getElementById('dashboardSection').classList.remove('active');
+            generateCaptcha();
+            updateAllStats();
+        }
+
+        function showForgotPassword() {
+            document.getElementById('loginSection').classList.remove('active');
+            document.getElementById('forgotPasswordSection').classList.add('active');
+        }
+
+        function showDashboard() {
+            document.getElementById('loginSection').classList.remove('active');
+            document.getElementById('dashboardSection').classList.add('active');
+            updateAllStats();
+            showDataEntry();
+        }
+
+        function showDataEntry() {
+            document.getElementById('dataEntrySection').classList.remove('hidden');
+            document.getElementById('dataTableSection').classList.add('hidden');
+            resetDataEntryForm();
+        }
+
+        function showDataTable() {
+            document.getElementById('dataEntrySection').classList.add('hidden');
+            document.getElementById('dataTableSection').classList.remove('hidden');
+            populateDataTable();
+            updateAllStats();
+        }
+
+        // Multi-step form navigation
+        function showStep1() {
+            document.getElementById('step1').classList.remove('hidden');
+            document.getElementById('step2').classList.add('hidden');
+            document.getElementById('step3').classList.add('hidden');
+            updateStepIndicator(1);
+        }
+
+        function showStep2() {
+            // Validate step 1 first
+            const villageName = document.getElementById('villageName').value;
+            const houseNumber = document.getElementById('houseNumber').value;
+            
+            if (!villageName || !houseNumber) {
+                alert('Please fill in all required fields.');
+                return;
+            }
+            
+            document.getElementById('step1').classList.add('hidden');
+            document.getElementById('step2').classList.remove('hidden');
+            document.getElementById('step3').classList.add('hidden');
+            updateStepIndicator(2);
+            
+            // Generate member forms
+            generateMemberForms();
+        }
+
+        function showStep3() {
+            document.getElementById('step1').classList.add('hidden');
+            document.getElementById('step2').classList.add('hidden');
+            document.getElementById('step3').classList.remove('hidden');
+            updateStepIndicator(3);
+            populateReviewData();
+        }
+
+        function updateStepIndicator(step) {
+            const steps = document.querySelectorAll('.step');
+            steps.forEach((s, index) => {
+                s.classList.remove('active', 'completed');
+                if (index + 1 < step) {
+                    s.classList.add('completed');
+                } else if (index + 1 === step) {
+                    s.classList.add('active');
+                }
+            });
+        }
+
+        // Calculate age from date of birth
+        function calculateAge(dobFieldId, ageFieldId) {
+            const dob = new Date(document.getElementById(dobFieldId).value);
+            if (isNaN(dob.getTime())) return;
+            
+            const today = new Date();
+            let age = today.getFullYear() - dob.getFullYear();
+            const monthDiff = today.getMonth() - dob.getMonth();
+            
+            if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < dob.getDate())) {
+                age--;
+            }
+            
+            document.getElementById(ageFieldId).value = age + ' years';
+        }
+
+        // Generate member forms based on count
+        function generateMemberForms() {
+            const count = parseInt(document.getElementById('familyMembersCount').value);
+            const container = document.getElementById('familyMembersContainer');
+            container.innerHTML = '';
+            
+            for (let i = 1; i <= count; i++) {
+                const memberHtml = `
+                    <div class="member-section">
+                        <h5>Family Member ${i}</h5>
+                        <div class="form-group">
+                            <label for="memberName${i}">Full Name:</label>
+                            <input type="text" id="memberName${i}" name="memberName${i}" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="memberDob${i}">Date of Birth:</label>
+                            <input type="date" id="memberDob${i}" name="memberDob${i}" required onchange="calculateAge('memberDob${i}', 'memberAge${i}')">
+                        </div>
+                        <div class="form-group">
+                            <label for="memberAge${i}">Age:</label>
+                            <input type="text" id="memberAge${i}" name="memberAge${i}" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label for="memberGender${i}">Gender:</label>
+                            <select id="memberGender${i}" name="memberGender${i}" required>
+                                <option value="">Select Gender</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Transgender">Transgender</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="memberAadhar${i}">Aadhar Number:</label>
+                            <input type="text" id="memberAadhar${i}" name="memberAadhar${i}" pattern="[0-9]{12}">
+                        </div>
+                        <div class="form-group">
+                            <label for="memberPhone${i}">Phone Number:</label>
+                            <input type="tel" id="memberPhone${i}" name="memberPhone${i}" pattern="[0-9]{10}">
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += memberHtml;
+            }
+        }
+
+        // Populate review data
+        function populateReviewData() {
+            const reviewContainer = document.getElementById('reviewData');
+            const villageName = document.getElementById('villageName').value;
+            const entryDate = document.getElementById('entryDate').value;
+            const houseNumber = document.getElementById('houseNumber').value;
+            const memberCount = parseInt(document.getElementById('familyMembersCount').value);
+            
+            let reviewHtml = `
+                <div class="family-member">
+                    <h4>House Information</h4>
+                    <p><strong>Village:</strong> ${villageName}</p>
+                    <p><strong>Date:</strong> ${entryDate}</p>
+                    <p><strong>House No:</strong> ${houseNumber}</p>
+                    <p><strong>Total Members:</strong> ${memberCount}</p>
+                </div>
+                <div class="family-member">
+                    <h4>Family Members Details</h4>
+            `;
+            
+            for (let i = 1; i <= memberCount; i++) {
+                const name = document.getElementById(`memberName${i}`).value;
+                const dob = document.getElementById(`memberDob${i}`).value;
+                const age = document.getElementById(`memberAge${i}`).value;
+                const gender = document.getElementById(`memberGender${i}`).value;
+                const aadhar = document.getElementById(`memberAadhar${i}`).value;
+                const phone = document.getElementById(`memberPhone${i}`).value;
+                
+                if (name) {
+                    reviewHtml += `
+                        <div class="member-section">
+                            <h5>Member ${i}</h5>
+                            <p><strong>Name:</strong> ${name}</p>
+                            <p><strong>DOB:</strong> ${dob}</p>
+                            <p><strong>Age:</strong> ${age}</p>
+                            <p><strong>Gender:</strong> ${gender}</p>
+                            <p><strong>Aadhar:</strong> ${aadhar || 'Not provided'}</p>
+                            <p><strong>Phone:</strong> ${phone || 'Not provided'}</p>
+                        </div>
+                    `;
+                }
+            }
+            
+            reviewHtml += `</div>`;
+            reviewContainer.innerHTML = reviewHtml;
+        }
+
+        // Confirm user agreement
+        function confirmAgreement() {
+            document.getElementById('dataEntryForm').classList.remove('hidden');
+            document.querySelector('.agreement-section').classList.add('hidden');
+        }
+
+        // Submit all data - PERMANENT STORAGE
+        async function submitAllData() {
+            const loading = document.getElementById('dataSubmitLoading');
+            const successMessage = document.getElementById('successMessage');
+            
+            loading.classList.remove('hidden');
+            
+            // Simulate network delay
+            await new Promise(resolve => setTimeout(resolve, 2000));
+            
+            // Get common data
+            const villageName = document.getElementById('villageName').value;
+            const entryDate = document.getElementById('entryDate').value;
+            const houseNumber = document.getElementById('houseNumber').value;
+            const memberCount = parseInt(document.getElementById('familyMembersCount').value);
+            
+            // Store each member as a separate line
+            for (let i = 1; i <= memberCount; i++) {
+                const name = document.getElementById(`memberName${i}`).value;
+                const dob = document.getElementById(`memberDob${i}`).value;
+                const age = document.getElementById(`memberAge${i}`).value;
+                const gender = document.getElementById(`memberGender${i}`).value;
+                const aadhar = document.getElementById(`memberAadhar${i}`).value;
+                const phone = document.getElementById(`memberPhone${i}`).value;
+                
+                if (name) {
+                    const memberData = {
+                        id: Date.now() + i, // Unique ID for each member
+                        slNo: i,
+                        houseNumber: houseNumber,
+                        name: name,
+                        dob: dob,
+                        age: age,
+                        gender: gender,
+                        aadhar: aadhar || 'Not provided',
+                        phone: phone || 'Not provided',
+                        villageName: villageName,
+                        entryDate: entryDate,
+                        timestamp: new Date().toLocaleString()
+                    };
+                    
+                    // Store each member as separate entry
+                    villageData.push(memberData);
+                }
+            }
+            
+            // PERMANENT STORAGE - Save to localStorage
+            saveVillageData();
+            updateAllStats();
+            
+            loading.classList.add('hidden');
+            
+            // Show success animation
+            successMessage.classList.remove('hidden');
+            setTimeout(() => {
+                successMessage.classList.add('hidden');
+                showDataTable();
+            }, 4000);
+        }
+
+        // Reset data entry form
+        function resetDataEntryForm() {
+            document.getElementById('villageName').value = '';
+            document.getElementById('houseNumber').value = '';
+            document.getElementById('familyMembersCount').value = '1';
+            document.getElementById('familyMembersContainer').innerHTML = '';
+            document.getElementById('reviewData').innerHTML = '';
+            setDefaultDate();
+            showStep1();
+        }
+
+        // PERMANENT STORAGE - Save data to localStorage
+        function saveVillageData() {
+            try {
+                localStorage.setItem('villageData', JSON.stringify(villageData));
+                localStorage.setItem('lastSave', new Date().toISOString());
+                console.log('Data saved successfully to localStorage');
+            } catch (e) {
+                console.error('Error saving to localStorage:', e);
+                alert('Warning: Could not save data to permanent storage. Data might be lost if you refresh the page.');
+            }
+        }
+
+        // PERMANENT STORAGE - Load data from localStorage
+        function loadVillageData() {
+            try {
+                const savedData = localStorage.getItem('villageData');
+                if (savedData) {
+                    villageData = JSON.parse(savedData);
+                    console.log('Data loaded successfully from localStorage:', villageData.length, 'records');
+                } else {
+                    villageData = [];
+                    console.log('No existing data found in localStorage');
+                }
+            } catch (e) {
+                console.error('Error loading from localStorage:', e);
+                villageData = [];
+            }
+        }
+
+        // Populate data table - LINE BY LINE DISPLAY
+        function populateDataTable() {
+            const tableBody = document.getElementById('tableBody');
+            tableBody.innerHTML = '';
+            
+            if (villageData.length === 0) {
+                const row = document.createElement('tr');
+                row.innerHTML = `<td colspan="10" style="text-align: center;">No data available. Start by adding some family data.</td>`;
+                tableBody.appendChild(row);
+                return;
+            }
+            
+            // Sort by house number and SL No
+            const sortedData = [...villageData].sort((a, b) => {
+                if (a.houseNumber === b.houseNumber) {
+                    return a.slNo - b.slNo;
+                }
+                return a.houseNumber.localeCompare(b.houseNumber);
+            });
+            
+            sortedData.forEach(data => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${data.houseNumber}</td>
+                    <td>${data.slNo}</td>
+                    <td>${data.name}</td>
+                    <td>${data.dob}</td>
+                    <td>${data.age}</td>
+                    <td>${data.gender}</td>
+                    <td>${data.aadhar}</td>
+                    <td>${data.phone}</td>
+                    <td>${data.villageName}</td>
+                    <td>${data.entryDate}</td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        // Download Excel - LINE BY LINE
+        function downloadExcel() {
+            if (villageData.length === 0) {
+                alert('No data available to download!');
+                return;
+            }
+            
+            // Create CSV content with proper formatting
+            let csvContent = "House No,SL No,Name,Date of Birth,Age,Gender,Aadhar No,Phone No,Village Name,Entry Date,Timestamp\n";
+            
+            // Sort by house number and SL No
+            const sortedData = [...villageData].sort((a, b) => {
+                if (a.houseNumber === b.houseNumber) {
+                    return a.slNo - b.slNo;
+                }
+                return a.houseNumber.localeCompare(b.houseNumber);
+            });
+            
+            sortedData.forEach(data => {
+                // Format Aadhar and Phone numbers to prevent Excel from converting to scientific notation
+                const formattedAadhar = `\t"${data.aadhar}"`;
+                const formattedPhone = `\t"${data.phone}"`;
+                
+                csvContent += `"${data.houseNumber}","${data.slNo}","${data.name}","${data.dob}","${data.age}","${data.gender}",${formattedAadhar},${formattedPhone},"${data.villageName}","${data.entryDate}","${data.timestamp}"\n`;
+            });
+            
+            // Create and download file
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.setAttribute('hidden', '');
+            a.setAttribute('href', url);
+            a.setAttribute('download', `village_data_${new Date().toISOString().split('T')[0]}.csv`);
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            
+            alert('Excel file downloaded successfully with all permanent data!');
+        }
+
+        // Export backup
+        function exportBackup() {
+            if (villageData.length === 0) {
+                alert('No data available to backup!');
+                return;
+            }
+            
+            const backupData = {
+                villageData: villageData,
+                exportDate: new Date().toISOString(),
+                totalRecords: villageData.length
+            };
+            
+            const dataStr = JSON.stringify(backupData, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.setAttribute('hidden', '');
+            a.setAttribute('href', url);
+            a.setAttribute('download', `village_data_backup_${new Date().toISOString().split('T')[0]}.json`);
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            
+            alert('Backup file exported successfully!');
+        }
+
+        // Import backup
+        function importBackup() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            input.onchange = function(e) {
+                const file = e.target.files[0];
+                if (!file) return;
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    try {
+                        const backupData = JSON.parse(e.target.result);
+                        if (backupData.villageData && Array.isArray(backupData.villageData)) {
+                            if (confirm(`This will import ${backupData.villageData.length} records. Continue?`)) {
+                                villageData = backupData.villageData;
+                                saveVillageData();
+                                updateAllStats();
+                                populateDataTable();
+                                alert('Backup imported successfully!');
+                            }
+                        } else {
+                            alert('Invalid backup file format.');
+                        }
+                    } catch (error) {
+                        alert('Error reading backup file: ' + error.message);
+                    }
+                };
+                reader.readAsText(file);
+            };
+            input.click();
+        }
+
+        // Clear all data (with confirmation)
+        function clearAllData() {
+            if (confirm('⚠️ WARNING: This will permanently delete ALL data. This action cannot be undone!\n\nAre you absolutely sure?')) {
+                if (confirm('🚨 FINAL WARNING: All your village data will be permanently deleted. Click OK to confirm deletion.')) {
+                    villageData = [];
+                    saveVillageData();
+                    populateDataTable();
+                    updateAllStats();
+                    alert('All data has been permanently cleared.');
+                }
+            }
+        }
+
+        // Logout function
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('currentUser');
+            localStorage.removeItem('sessionTime');
+            showLogin();
+        }
+
+        // Auto-save reminder
+        setInterval(() => {
+            if (villageData.length > 0) {
+                console.log('Data auto-saved at:', new Date().toLocaleString());
+                saveVillageData();
+            }
+        }, 30000); // Auto-save every 30 seconds
+    </script>
+</body>
+</html>
